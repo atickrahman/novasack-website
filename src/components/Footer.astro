@@ -35,6 +35,7 @@ const year = new Date().getFullYear();
       <p>&copy; {year} {site.name}. All rights reserved.</p>
       <nav class="flex flex-wrap gap-x-5 gap-y-2" aria-label="Footer">
         {nav.map((item) => <a href={item.href} class="hover:text-white">{item.label}</a>)}
+        <a href="/careers" class="hover:text-white">Careers</a>
       </nav>
     </div>
   </div>

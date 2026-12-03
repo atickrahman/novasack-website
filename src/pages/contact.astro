@@ -2,11 +2,17 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
 import { site, products } from '../data/site';
+
+const { lat, lng } = site.map;
+const mapQuery = lat !== null && lng !== null ? `${lat},${lng}` : `${site.address.line1}, ${site.address.line2}`;
+const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+const keySet = !site.web3formsKey.startsWith('YOUR_');
 ---
 
 <BaseLayout
   title="Contact & Request a Quote"
-  description="Contact Nova Sack & Packaging Solution in Pahartoli, Chattogram. Call +880 1755-557676 or request a quotation for PP woven bags online."
+  description="Contact Nova Sack & Packaging Solution in Pahartoli, Chattogram. Call +880 1841-557678 or request a quotation for PP woven bags online."
 >
   <PageHero
     eyebrow="Get in touch"
@@ -34,7 +40,14 @@ import { site, products } from '../data/site';
         </a>
       </div>
 
-      <form id="quote" action="https://api.web3forms.com/submit" method="POST" class="card scroll-mt-24 p-8">
+      <form
+        id="quote"
+        action="https://api.web3forms.com/submit"
+        method="POST"
+        class="card scroll-mt-24 p-8"
+        data-key-set={String(keySet)}
+        data-whatsapp={site.whatsapp}
+      >
         <h2 class="text-2xl">Request a Quote</h2>
         <p class="mt-1 text-sm text-muted">Fields marked * are required.</p>
 
@@ -71,8 +84,16 @@ import { site, products } from '../data/site';
             <span class="text-sm font-medium">Approx. quantity (pcs)</span>
             <input name="quantity" inputmode="numeric" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-navy-700 focus:outline-none" />
           </label>
+          <label class="block">
+            <span class="text-sm font-medium">Bag size (width × length) *</span>
+            <input name="bag_size" required placeholder="e.g. 22 × 36 inch" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-navy-700 focus:outline-none" />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Weight per bag (kg) *</span>
+            <input name="weight_per_bag" required inputmode="decimal" placeholder="e.g. 50" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-navy-700 focus:outline-none" />
+          </label>
           <label class="block sm:col-span-2">
-            <span class="text-sm font-medium">Requirements (size, load, printing, lamination)</span>
+            <span class="text-sm font-medium">Other requirements (printing, colours, lamination)</span>
             <textarea name="message" rows="5" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-navy-700 focus:outline-none"></textarea>
           </label>
         </div>
@@ -83,14 +104,22 @@ import { site, products } from '../data/site';
     </div>
   </section>
 
-  <section>
+  <section class="relative">
     <iframe
-      src={site.mapEmbed}
+      src={mapEmbed}
       title="Nova Sack factory location"
       class="h-96 w-full border-0"
       loading="lazy"
       referrerpolicy="no-referrer-when-downgrade"
     ></iframe>
+    <a
+      href={mapLink}
+      target="_blank"
+      rel="noopener"
+      class="btn btn-navy absolute bottom-4 left-4 shadow-lg"
+    >
+      Open in Google Maps
+    </a>
   </section>
 </BaseLayout>
 
@@ -100,24 +129,67 @@ import { site, products } from '../data/site';
   const wanted = new URLSearchParams(location.search).get('product');
   if (select && wanted) select.value = wanted;
 
-  // Submit via fetch so the visitor stays on the page
   const form = document.getElementById('quote') as HTMLFormElement | null;
   const status = document.getElementById('form-status');
+
+  const labels: Record<string, string> = {
+    name: 'Name',
+    company: 'Company',
+    phone: 'Phone',
+    email: 'Email',
+    product: 'Product',
+    quantity: 'Quantity (pcs)',
+    bag_size: 'Bag size',
+    weight_per_bag: 'Weight per bag (kg)',
+    message: 'Other requirements',
+  };
+
+  // Sends the quote details to the sales WhatsApp number as a pre-filled message
+  const whatsAppUrl = (f: HTMLFormElement) => {
+    const fd = new FormData(f);
+    const lines = Object.entries(labels)
+      .map(([key, label]) => [label, String(fd.get(key) ?? '').trim()])
+      .filter(([, v]) => v)
+      .map(([label, v]) => `${label}: ${v}`);
+    const text = `*Quote request – Nova Sack website*\n\n${lines.join('\n')}`;
+    return `https://wa.me/${f.dataset.whatsapp}?text=${encodeURIComponent(text)}`;
+  };
+
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!status) return;
+
+    // Email service not configured yet: go straight to WhatsApp
+    if (form.dataset.keySet !== 'true') {
+      window.open(whatsAppUrl(form), '_blank');
+      status.textContent = 'WhatsApp has opened with your request. Press Send there to submit it.';
+      status.className = 'mt-4 text-sm font-medium text-green-700';
+      return;
+    }
+
     status.textContent = 'Sending…';
     status.className = 'mt-4 text-sm text-muted';
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
       const data = await res.json();
       if (!data.success) throw new Error(data.message);
       form.reset();
       status.textContent = 'Thank you! We received your request and will contact you shortly.';
       status.className = 'mt-4 text-sm font-medium text-green-700';
     } catch {
-      status.textContent = 'Sorry, something went wrong. Please call or WhatsApp us instead.';
+      status.textContent = 'Sorry, the form could not be sent. ';
       status.className = 'mt-4 text-sm font-medium text-brand';
+      const link = document.createElement('a');
+      link.href = whatsAppUrl(form);
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'underline';
+      link.textContent = 'Send it on WhatsApp instead';
+      status.append(link);
     }
   });
 </script>

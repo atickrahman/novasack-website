@@ -7,9 +7,10 @@ export const site = {
   description:
     'Nova Sack & Packaging Solution is a Chattogram-based manufacturer of polypropylene (PP) woven sacks, big bags, laminated bags and fertilizer bags, custom-made for agro, fertilizer, cement, chemical, sugar and tea industries.',
   established: 2023,
-  phone: '+880 1755-557676',
-  phoneHref: 'tel:+8801755557676',
-  whatsapp: '8801755557676', // used for https://wa.me/<number>
+  phone: '+880 1841-557678',
+  phoneHref: 'tel:+8801841557678',
+  whatsapp: '8801841557678', // sales / quotes, used for https://wa.me/<number>
+  careerWhatsapp: '8801814557678', // CVs go here. TODO: confirm with client (01814… vs 01841…)
   email: 'novasackind@gmail.com',
   address: {
     line1: '52/A Fouzderhut, Industrial Area',
@@ -18,9 +19,10 @@ export const site = {
     city: 'Chattogram',
     country: 'BD',
   },
-  // Google Maps embed. TODO: replace with the exact factory pin (Share > Embed a map)
-  mapEmbed:
-    'https://www.google.com/maps?q=Fouzderhut+Industrial+Area+Pahartoli+Chattogram&output=embed',
+  // Factory map pin. TODO: in Google Maps, right-click the exact factory spot,
+  // click the coordinates to copy them, and paste here (e.g. lat: 22.4012, lng: 91.7731).
+  // While these are null the map shows the street address instead.
+  map: { lat: null as number | null, lng: null as number | null },
   // Web3Forms access key (free at web3forms.com). TODO: replace before going live
   web3formsKey: 'YOUR_WEB3FORMS_ACCESS_KEY',
   social: {
@@ -34,8 +36,40 @@ export const nav = [
   { label: 'About', href: '/about' },
   { label: 'Products', href: '/products' },
   { label: 'Capacity', href: '/capacity' },
-  { label: 'Clients', href: '/clients' },
+  { label: 'Industries', href: '/industries' },
   { label: 'Contact', href: '/contact' },
+];
+
+// Home page slideshow. Add/remove slides freely; images go in public/images/
+export const heroSlides = [
+  {
+    image: '/images/loom.jpg',
+    eyebrow: 'Est. 2023 · Chattogram, Bangladesh',
+    title: 'Heavy-duty PP packaging,',
+    highlight: 'made to your specification.',
+    text: 'Engineered packaging, delivered with precision.',
+  },
+  {
+    image: '/images/pp-bags.jpg',
+    eyebrow: 'Custom printing & finishing',
+    title: 'Your brand on every bag,',
+    highlight: 'in full colour.',
+    text: 'Multi-colour printing, lamination options and made-to-measure sizes.',
+  },
+  {
+    image: '/images/tape-rolls.jpg',
+    eyebrow: 'Capacity you can rely on',
+    title: '200 MT tape line,',
+    highlight: '2 million meters a month.',
+    text: 'An integrated six-stage process, from tape extrusion to delivery.',
+  },
+  {
+    image: '/images/loom-wide.jpg',
+    eyebrow: 'Modern machinery',
+    title: 'Built on machinery from',
+    highlight: 'China, India, Korea & Taiwan.',
+    text: 'Highly functional products built on the latest capital machinery.',
+  },
 ];
 
 export const stats = [
@@ -85,7 +119,28 @@ export const products = [
   },
 ];
 
-export const industries = ['Agro Products', 'Fertilizer', 'Cement', 'Chemicals', 'Sugar', 'Tea'];
+export const industries = ['Agro Products', 'Fertilizer', 'Cement', 'Chemicals', 'Sugar', 'Tea', 'Flour & Feed'];
+
+// Where PP bags are used. Shown on the Industries page and the home page.
+export const sectors = [
+  { title: 'Agro Products', text: 'Rice, wheat, maize, pulses and seeds, packed in strong, breathable woven sacks.', product: 'PP Woven Sacks' },
+  { title: 'Fertilizer', text: 'Urea, TSP, DAP and potash in heavy-duty bags built for industrial volumes.', product: 'Fertilizer Bags' },
+  { title: 'Cement', text: 'Cement and construction materials in tough sacks that resist tearing and dust.', product: 'PP Woven Sacks' },
+  { title: 'Chemicals', text: 'Industrial chemicals, resins and powders in laminated bags that keep moisture out.', product: 'Laminated Bags' },
+  { title: 'Sugar', text: 'Refined and raw sugar in standard sacks and high-capacity big bags.', product: 'Big Bags' },
+  { title: 'Tea', text: 'Laminated bags that protect tea from damp and contamination.', product: 'Laminated Bags' },
+  { title: 'Flour & Feed', text: 'Flour, rice bran, and poultry, cattle and fish feed in printed woven sacks.', product: 'PP Woven Sacks' },
+];
+
+export const careerPositions = [
+  'Machine Operator',
+  'Production Supervisor',
+  'Quality Control',
+  'Sales & Marketing',
+  'Accounts & Admin',
+  'Store & Logistics',
+  'Other',
+];
 
 export const process = [
   { title: 'Tape Extrusion', text: 'PP granules are extruded and stretched into high-tenacity tapes.' },

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { sectors, products } from '../data/site';
+
+const slugFor = (title: string) => products.find((p) => p.title === title)?.slug ?? '';
+---
+
+<BaseLayout
+  title="Industries We Serve"
+  description="PP woven bags for agro products, fertilizer, cement, chemicals, sugar, tea, flour and feed. Made in Chattogram by Nova Sack & Packaging Solution."
+>
+  <PageHero
+    eyebrow="Where our bags are used"
+    title="Industries We Serve"
+    subtitle="Heavy-duty polypropylene packaging for the sectors that feed and build Bangladesh."
+    image="/images/pp-bags.jpg"
+  />
+
+  <section class="section">
+    <div class="container-x grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {sectors.map((sec, i) => (
+        <article class="card flex flex-col border-t-4 border-t-brand p-7">
+          <p class="text-4xl font-bold text-brand/20">{String(i + 1).padStart(2, '0')}</p>
+          <h2 class="mt-2 text-2xl">{sec.title}</h2>
+          <p class="mt-3 flex-1 leading-relaxed text-muted">{sec.text}</p>
+          <a href={`/products#${slugFor(sec.product)}`} class="mt-5 text-sm font-semibold text-navy-900 hover:text-brand">
+            Recommended: {sec.product} →
+          </a>
+        </article>
+      ))}
+      <div class="flex flex-col justify-center rounded-xl bg-navy-900 p-7 text-white">
+        <h2 class="text-2xl text-white">Not listed?</h2>
+        <p class="mt-3 text-white/75">We make bags in custom sizes, strengths and prints for any bulk product.</p>
+        <a href="/contact#quote" class="btn btn-primary mt-6 self-start">Ask us</a>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>

@@ -1,0 +1,121 @@
+---
+import { heroSlides } from '../data/site';
+---
+
+<section
+  id="hero-slider"
+  class="relative overflow-hidden bg-navy-900 text-white"
+  aria-roledescription="carousel"
+  aria-label="Nova Sack highlights"
+>
+  <div class="relative min-h-[560px] md:min-h-[640px]">
+    {heroSlides.map((s, i) => (
+      <div
+        class:list={['slide absolute inset-0 transition-opacity duration-700', i === 0 ? 'opacity-100' : 'pointer-events-none opacity-0']}
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${i + 1} of ${heroSlides.length}`}
+        aria-hidden={i === 0 ? 'false' : 'true'}
+      >
+        <img
+          src={s.image}
+          alt=""
+          class="slide-img absolute inset-0 h-full w-full object-cover opacity-35"
+          loading={i === 0 ? 'eager' : 'lazy'}
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/85 to-navy-900/30"></div>
+        <div class="diag-accent absolute inset-0 opacity-70"></div>
+        <div class="container-x relative flex min-h-[560px] flex-col justify-center py-20 md:min-h-[640px]">
+          <p class="eyebrow">{s.eyebrow}</p>
+          {i === 0 ? (
+            <h1 class="mt-5 max-w-3xl text-4xl leading-tight text-white md:text-6xl">
+              {s.title} <span class="text-brand">{s.highlight}</span>
+            </h1>
+          ) : (
+            <h2 class="mt-5 max-w-3xl text-4xl leading-tight text-white md:text-6xl">
+              {s.title} <span class="text-brand">{s.highlight}</span>
+            </h2>
+          )}
+          <p class="mt-6 max-w-xl font-serif text-xl italic text-white/80">{s.text}</p>
+          <div class="mt-10 flex flex-wrap gap-3">
+            <a href="/contact#quote" class="btn btn-primary" tabindex={i === 0 ? 0 : -1}>Request a Quote</a>
+            <a href="/products" class="btn btn-outline" tabindex={i === 0 ? 0 : -1}>View Products</a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Controls -->
+  <button
+    class="slider-prev absolute left-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white backdrop-blur transition hover:bg-brand md:flex"
+    aria-label="Previous slide"
+  >‹</button>
+  <button
+    class="slider-next absolute right-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white backdrop-blur transition hover:bg-brand md:flex"
+    aria-label="Next slide"
+  >›</button>
+  <div class="absolute bottom-6 left-0 right-0 flex justify-center gap-2">
+    {heroSlides.map((_, i) => (
+      <button
+        class:list={['slider-dot h-2.5 rounded-full transition-all', i === 0 ? 'w-8 bg-brand' : 'w-2.5 bg-white/50']}
+        aria-label={`Go to slide ${i + 1}`}
+      />
+    ))}
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById('hero-slider');
+  if (root) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('.slide'));
+    const dots = Array.from(root.querySelectorAll<HTMLElement>('.slider-dot'));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let timer: number | undefined;
+
+    const show = (n: number) => {
+      current = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === current;
+        s.classList.toggle('opacity-100', on);
+        s.classList.toggle('opacity-0', !on);
+        s.classList.toggle('pointer-events-none', !on);
+        s.setAttribute('aria-hidden', String(!on));
+        s.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', on ? '0' : '-1'));
+      });
+      dots.forEach((d, i) => {
+        const on = i === current;
+        d.classList.toggle('w-8', on);
+        d.classList.toggle('bg-brand', on);
+        d.classList.toggle('w-2.5', !on);
+        d.classList.toggle('bg-white/50', !on);
+      });
+    };
+
+    const start = () => {
+      if (reduceMotion || slides.length < 2) return;
+      stop();
+      timer = window.setInterval(() => show(current + 1), 5000);
+    };
+    const stop = () => window.clearInterval(timer);
+
+    root.querySelector('.slider-prev')?.addEventListener('click', () => { show(current - 1); start(); });
+    root.querySelector('.slider-next')?.addEventListener('click', () => { show(current + 1); start(); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); start(); }));
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+
+    // Swipe on phones
+    let x0: number | null = null;
+    root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { show(current + (dx < 0 ? 1 : -1)); start(); }
+      x0 = null;
+    });
+
+    start();
+  }
+</script>

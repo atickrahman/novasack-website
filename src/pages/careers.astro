@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import { site, careerPositions } from '../data/site';
+
+const careerPhone = `+${site.careerWhatsapp.slice(0, 3)} ${site.careerWhatsapp.slice(3, 7)}-${site.careerWhatsapp.slice(7)}`;
+const inputClass =
+  'mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 focus:border-navy-700 focus:outline-none';
+---
+
+<BaseLayout
+  title="Careers"
+  description="Join Nova Sack & Packaging Solution in Pahartoli, Chattogram. Apply for jobs in production, quality control, sales and administration."
+  image="/images/tape-rolls.jpg"
+>
+  <PageHero
+    eyebrow="Careers"
+    title="Grow with Nova Sack"
+    subtitle="We are always looking for skilled, reliable people to join our team in Chattogram."
+    image="/images/tape-rolls.jpg"
+  />
+
+  <section class="section">
+    <div class="container-x grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <div>
+        <p class="eyebrow">How to apply</p>
+        <h2 class="mt-4 text-3xl">Apply in two minutes</h2>
+        <ol class="mt-8 space-y-6">
+          {[
+            ['Fill in the short form', 'Tell us who you are and which position you want.'],
+            ['Press “Apply via WhatsApp”', 'WhatsApp opens with your details already written.'],
+            ['Attach your CV and send', 'Tap the 📎 attachment icon, choose your CV (PDF or photo), then press Send.'],
+          ].map(([title, text], i) => (
+            <li class="flex gap-4">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-navy-900 font-bold text-white">
+                {i + 1}
+              </span>
+              <div>
+                <h3 class="text-lg">{title}</h3>
+                <p class="mt-1 text-sm text-muted">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-10 rounded-xl bg-paper p-6 text-sm text-muted">
+          <p>
+            No WhatsApp? Email your CV to
+            <a href={`mailto:${site.email}?subject=Job application`} class="font-semibold text-navy-900 hover:text-brand">{site.email}</a>
+            or send it on WhatsApp to <strong class="text-navy-900">{careerPhone}</strong>.
+          </p>
+        </div>
+      </div>
+
+      <form id="career-form" class="card p-8" data-whatsapp={site.careerWhatsapp}>
+        <h2 class="text-2xl">Job Application</h2>
+        <p class="mt-1 text-sm text-muted">Fields marked * are required.</p>
+
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="text-sm font-medium">Full name *</span>
+            <input name="name" required class={inputClass} />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Mobile number *</span>
+            <input name="phone" type="tel" required class={inputClass} />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Position *</span>
+            <select name="position" required class={inputClass}>
+              <option value="">Select a position</option>
+              {careerPositions.map((p) => <option>{p}</option>)}
+            </select>
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Experience (years)</span>
+            <input name="experience" inputmode="numeric" class={inputClass} />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Highest education</span>
+            <input name="education" placeholder="e.g. HSC, Diploma, BBA" class={inputClass} />
+          </label>
+          <label class="block">
+            <span class="text-sm font-medium">Present address</span>
+            <input name="address" placeholder="e.g. Pahartoli, Chattogram" class={inputClass} />
+          </label>
+          <label class="block sm:col-span-2">
+            <span class="text-sm font-medium">Short note about yourself</span>
+            <textarea name="note" rows="4" class={inputClass}></textarea>
+          </label>
+        </div>
+
+        <button type="submit" class="btn mt-6 w-full bg-[#25D366] text-white hover:brightness-95 sm:w-auto">
+          Apply via WhatsApp
+        </button>
+        <p class="mt-3 text-xs text-muted">Remember to attach your CV in WhatsApp before pressing Send.</p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.getElementById('career-form') as HTMLFormElement | null;
+  const labels: Record<string, string> = {
+    name: 'Name',
+    phone: 'Mobile',
+    position: 'Position',
+    experience: 'Experience (years)',
+    education: 'Education',
+    address: 'Address',
+    note: 'Note',
+  };
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const lines = Object.entries(labels)
+      .map(([key, label]) => [label, String(fd.get(key) ?? '').trim()])
+      .filter(([, v]) => v)
+      .map(([label, v]) => `${label}: ${v}`);
+    const text = `*Job application – Nova Sack website*\n\n${lines.join('\n')}\n\n(CV attached)`;
+    window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
+  });
+</script>

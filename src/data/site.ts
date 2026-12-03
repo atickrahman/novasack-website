@@ -22,7 +22,7 @@ export const site = {
   // Factory map pin. TODO: in Google Maps, right-click the exact factory spot,
   // click the coordinates to copy them, and paste here (e.g. lat: 22.4012, lng: 91.7731).
   // While these are null the map shows the street address instead.
-  map: { lat: null as number | null, lng: null as number | null },
+  map: { lat: 22.353258 as number | null, lng: 91.769536 as number | null, query: 'Nova Sack and Packaging Solution, Sagorika Rd, Chattogram' },
   // Web3Forms access key (free at web3forms.com). TODO: replace before going live
   web3formsKey: 'YOUR_WEB3FORMS_ACCESS_KEY',
   social: {

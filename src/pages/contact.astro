@@ -4,8 +4,8 @@ import PageHero from '../components/PageHero.astro';
 import { site, products } from '../data/site';
 
 const { lat, lng } = site.map;
-const mapQuery = lat !== null && lng !== null ? `${lat},${lng}` : `${site.address.line1}, ${site.address.line2}`;
-const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=16&output=embed`;
+const mapQuery = lat !== null && lng !== null ? `${lat},${lng}` : site.map.query;
+const mapEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(mapQuery)}&z=15&output=embed`;
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
 const keySet = !site.web3formsKey.startsWith('YOUR_');
 ---
